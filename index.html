@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado Interativo: Teoria do Apego</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .option-label:hover { background-color: #f3f4f6; }
+        .selected { border-color: #3b82f6; background-color: #eff6ff; }
+        .correct { border-color: #10b981; background-color: #ecfdf5; }
+        .incorrect { border-color: #ef4444; background-color: #fef2f2; }
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen font-sans text-gray-900">
+
+    <!-- Header -->
+    <header class="bg-blue-700 text-white py-10 px-4 shadow-lg mb-8">
+        <div class="max-w-4xl mx-auto text-center">
+            <h1 class="text-3xl md:text-4xl font-bold mb-4">Simulado: Teoria do Apego</h1>
+            <p class="text-blue-100 text-lg">Preparatório para Residência Médica, ENARE e ENAMED</p>
+            <p class="mt-2 text-sm opacity-80 underline">Baseado em John Bowlby, Mary Ainsworth e modelos contemporâneos</p>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 pb-20">
+        
+        <!-- Progress Bar -->
+        <div class="sticky top-4 z-50 bg-white p-4 rounded-xl shadow-md mb-8 border border-gray-200">
+            <div class="flex justify-between items-center mb-2 text-sm font-semibold text-gray-600">
+                <span>Progresso Total</span>
+                <span id="progress-text">0 / 18 questões</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Sections Container -->
+        <div id="quiz-container">
+            <!-- Questions will be injected here by JS -->
+        </div>
+
+        <!-- Final Score Modal (Hidden by default) -->
+        <div id="score-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-[100]">
+            <div class="bg-white rounded-2xl p-8 max-w-md w-full text-center shadow-2xl">
+                <i class="fas fa-trophy text-yellow-400 text-6xl mb-4"></i>
+                <h2 class="text-2xl font-bold mb-2">Simulado Concluído!</h2>
+                <p class="text-gray-600 mb-6">Você completou todas as questões do módulo.</p>
+                <div class="text-4xl font-black text-blue-700 mb-6" id="final-score">0 / 18</div>
+                <button onclick="location.reload()" class="bg-blue-600 text-white px-8 py-3 rounded-lg font-bold hover:bg-blue-700 transition w-full">
+                    Reiniciar Simulado
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        const quizData = [
+            {
+                section: "Tópico 1: Fundamentos Evolutivos, Etologia e Biologia",
+                questions: [
+                    {
+                        id: 1,
+                        q: "Um lactente de 6 meses apresenta choro vigoroso e estende os braços ao perceber que a mãe se afasta para outro cômodo, cessando o comportamento imediatamente após o contato físico. Segundo a perspectiva de John Bowlby, fundamentada na etologia e na biologia evolutiva, esse comportamento deve ser interpretado como:",
+                        options: [
+                            "Uma manifestação secundária da pulsão oral, visando a garantia do suprimento nutricional.",
+                            "Um mecanismo de defesa do ego contra a ansiedade de castração precoce.",
+                            "Um sistema comportamental inato com função adaptativa voltado à proteção contra predadores.",
+                            "Uma resposta condicionada resultante do reforço positivo gerado pela saciedade alimentar.",
+                            "Um sinal de patologia do desenvolvimento, indicando incapacidade de individuação."
+                        ],
+                        correct: 2,
+                        feedback: "<b>Correta: C.</b> Bowlby integrou conceitos da etologia para propor que o apego é um sistema inato de sobrevivência. <br><b>A e D:</b> Estão incorretas pois referem-se à visão clássica (libido/nutrição) que Bowlby contestou. <br><b>B:</b> Refere-se à psicanálise freudiana ortodoxa. <br><b>E:</b> O comportamento descrito é normativo e esperado para a idade."
+                    },
+                    {
+                        id: 2,
+                        q: "Em 1952, Bowlby apresentou um relatório à Organização Mundial da Saúde (OMS) sobre a saúde mental de crianças órfãs no pós-guerra. O diferencial metodológico e teórico de Bowlby em relação à escola psicanalítica de Melanie Klein na época era:",
+                        options: [
+                            "A ênfase absoluta nas fantasias inconscientes e no mundo interno do bebê (seio bom/mau).",
+                            "O foco nas experiências reais de cuidado e na qualidade da interação concreta com a figura de apego.",
+                            "A negação de que o bebê possuísse qualquer vida psíquica antes dos 24 meses de idade.",
+                            "A priorização da análise das posições esquizoparanóide e depressiva no ambiente hospitalar.",
+                            "A crença de que o desenvolvimento emocional dependia exclusivamente de fatores genéticos."
+                        ],
+                        correct: 1,
+                        feedback: "<b>Correta: B.</b> Diferente de Klein, que focava nas fantasias internas, Bowlby deu ênfase às experiências reais de cuidado. <br><b>A e D:</b> Descrevem o pensamento de Melanie Klein. <br><b>C e E:</b> São afirmações factualmente incorretas sobre a teoria de Bowlby."
+                    },
+                    {
+                        id: 3,
+                        q: "Os experimentos de Harry Harlow com macacos Rhesus foram divisores de águas para a Teoria do Apego. Ao oferecer às crias uma 'mãe de arame' com alimento e uma 'mãe de tecido' sem alimento, observou-se que os filhotes passavam a maior parte do tempo com a mãe de tecido. Esse achado refutou diretamente:",
+                        options: [
+                            "A ideia de que o contato físico é uma necessidade biológica primária.",
+                            "A teoria de que o vínculo mãe-filho é motivado pela redução da pulsão de fome (teoria da libido/alimentação).",
+                            "O conceito de imprinting estudado por Konrad Lorenz em aves.",
+                            "A hipótese de que o isolamento social gera níveis elevados de cortisol em primatas.",
+                            "A validade dos modelos de sistemas de controle propostos por Bowlby."
+                        ],
+                        correct: 1,
+                        feedback: "<b>Correta: B.</b> O estudo mostrou que o conforto do contato (mãe de tecido) superava a necessidade alimentar (mãe de arame) na formação do vínculo, desafiando a visão psicanalítica da época. <br><b>A:</b> Harlow provou o contrário. <br><b>C:</b> O estudo de Harlow corroborou indiretamente a importância biológica do vínculo inato."
+                    },
+                    {
+                        id: 4,
+                        q: "O conceito de imprinting, derivado dos estudos etológicos de Konrad Lorenz com aves, foi integrado por Bowlby à sua teoria para explicar que:",
+                        options: [
+                            "O apego humano é um processo puramente aprendido através da observação dos pais.",
+                            "Existe uma programação biológica para a busca de proximidade, independentemente de reforço alimentar.",
+                            "O vínculo afetivo só ocorre se houver uma percepção de 'objeto parcial' satisfatório.",
+                            "A separação materna é inócua se as necessidades fisiológicas de calor e sono forem mantidas.",
+                            "O comportamento de seguir o cuidador é um reflexo motor simples sem base emocional."
+                        ],
+                        correct: 1,
+                        feedback: "<b>Correta: B.</b> Lorenz mostrou que o vínculo ocorre por programação biológica instintiva (seguir o objeto em movimento). <br><b>A:</b> O apego tem base inata. <br><b>C:</b> Refere-se à teoria de Klein. <br><b>D:</b> A separação é traumática mesmo com necessidades físicas supridas."
+                    },
+                    {
+                        id: 5,
+                        q: "Considere o modelo integrativo de Bowlby, que utiliza a Teoria dos Sistemas de Controle. Quando uma criança percebe uma ameaça ambiental (ruído alto, estranho), o sistema de apego é 'ativado'. O objetivo final (set-point) desse sistema é:",
+                        options: [
+                            "A obtenção de alimento para garantir a homeostase glicêmica.",
+                            "A descarga da agressividade latente contra o objeto frustrador.",
+                            "A manutenção da proximidade física com a figura de apego para restaurar a segurança.",
+                            "A transição imediata para o estágio de apego independente.",
+                            "O desenvolvimento de mecanismos de cisão para lidar com o medo."
+                        ],
+                        correct: 2,
+                        feedback: "<b>Correta: C.</b> O sistema de controle de apego visa manter a proximidade para garantir proteção em momentos de estresse. <br><b>A:</b> É um objetivo do sistema digestivo/nutritivo. <br><b>B e E:</b> São conceitos psicanalíticos estranhos à teoria de sistemas de Bowlby."
+                    },
+                    {
+                        id: 6,
+                        q: "Um pesquisador observa que filhotes de ratos criados por mães que realizam altos níveis de cuidados (lamber e cuidar) apresentam menor reatividade ao estresse na vida adulta. Este fenômeno, corroborado pelo estudo da Universidade McGill citado na teoria, demonstra que:",
+                        options: [
+                            "O ambiente e o cuidado materno influenciam diretamente a regulação do cortisol e o comportamento.",
+                            "Níveis altos de cortisol são geneticamente determinados, independentemente do cuidado.",
+                            "O carinho excessivo torna os filhotes mais vulneráveis a ameaças externas.",
+                            "O sistema endócrino não possui relação com os padrões de apego estabelecidos.",
+                            "O comportamento irritadiço é uma estratégia evolutiva vantajosa em qualquer ambiente."
+                        ],
+                        correct: 0,
+                        feedback: "<b>Correta: A.</b> O estudo demonstrou que o cuidado materno regula o eixo do estresse (cortisol). <br><b>B:</b> O estudo prova justamente a influência ambiental. <br><b>C:</b> Pelo contrário, tornam-se mais resilientes. <br><b>E:</b> No estudo, a irritabilidade foi associada à negligência."
+                    }
+                ]
+            },
+            {
+                section: "Tópico 2: Ontogênese e Classificação do Apego (Ainsworth e Fases)",
+                questions: [
+                    {
+                        id: 7,
+                        q: "Mary Ainsworth identificou padrões distintos de resposta à separação. Uma criança que demonstra angústia intensa na ausência do cuidador, mas que, no retorno deste, apresenta comportamentos de busca de contato mesclados com resistência, irritação e incapacidade de ser consolada, é:",
+                        options: ["Apego Seguro.", "Apego Inseguro-Evitativo.", "Apego Ambivalente (Ansioso-Resistente).", "Apego Independente.", "Apego Desorganizado por privação sensorial."],
+                        correct: 2,
+                        feedback: "<b>Correta: C.</b> O apego ambivalente é marcado pela dúvida sobre a disponibilidade da mãe, gerando raiva e busca simultâneas. <br><b>A:</b> Seria facilmente consolada. <br><b>B:</b> Ignoraria o retorno. <br><b>D:</b> É uma fase do desenvolvimento, não um estilo de Ainsworth."
+                    },
+                    {
+                        id: 8,
+                        q: "A fase denominada 'Apego Claro' (geralmente entre 6 e 24 meses) é caracterizada clinicamente por:",
+                        options: [
+                            "Orientação visual para a mãe sem sinais de ansiedade de separação.",
+                            "Demonstração de sinais de perturbação e choro ao ser separado da figura de apego, cessando ao retorno desta.",
+                            "Percepção da mãe como uma figura totalmente independente e desenvolvimento de relações complexas.",
+                            "Indiferença à presença de estranhos e ausência de preferência por cuidadores específicos.",
+                            "Início do comportamento de se agarrar, ocorrendo exclusivamente após o primeiro ano de vida."
+                        ],
+                        correct: 1,
+                        feedback: "<b>Correta: B.</b> É o período onde o vínculo está consolidado e a separação causa angústia clara. <br><b>A:</b> Refere-se ao pré-apego. <br><b>C:</b> Refere-se à fase de apego independente (4ª fase)."
+                    },
+                    {
+                        id: 9,
+                        q: "O 'Apego Seguro' é considerado o padrão-ouro. Segundo os estudos de Ainsworth, esse padrão é gerado quando:",
+                        options: [
+                            "O cuidador ignora os sinais de choro para promover a independência.",
+                            "O cuidador responde de forma inconsistente.",
+                            "A criança se sente amada e protegida, sabendo que pode confiar no retorno do cuidador.",
+                            "A criança não apresenta qualquer angústia durante a separação.",
+                            "Ocorre a privação materna temporária para fortalecer o ego."
+                        ],
+                        correct: 2,
+                        feedback: "<b>Correta: C.</b> A segurança vem da previsibilidade e sensibilidade do cuidador. <br><b>A e E:</b> Levam ao apego inseguro. <br><b>D:</b> A ausência total de angústia costuma caracterizar o apego evitativo."
+                    },
+                    {
+                        id: 10,
+                        q: "Sobre a 4ª fase do apego (Apego Independente), que ocorre a partir dos 25 meses, assinale a alternativa correta:",
+                        options: [
+                            "O bebê começa a seguir a mãe com os olhos pela primeira vez.",
+                            "A figura materna passa a ser vista como independente, e o relacionamento torna-se mais complexo.",
+                            "É o pico da ansiedade a estranhos, impedindo qualquer interação.",
+                            "Ocorre o desinvestimento afetivo total devido à maturação.",
+                            "A criança perde o interesse pela proximidade física."
+                        ],
+                        correct: 1,
+                        feedback: "<b>Correta: B.</b> A criança agora entende que a mãe tem objetivos próprios, permitindo um relacionamento mais maduro. <br><b>A:</b> Primeira fase. <br><b>C:</b> O pico ocorre por volta dos 8-18 meses."
+                    },
+                    {
+                        id: 11,
+                        q: "No 'Apego Inseguro-Evitativo', a criança aprende que:",
+                        options: [
+                            "Sua mãe estará sempre presente.",
+                            "O cuidador é imprevisível.",
+                            "O cuidador não estará disponível quando necessário, levando à indiferença aparente.",
+                            "A desconfiança absoluta é a única forma de sobreviver.",
+                            "O choro é a ferramenta mais eficaz."
+                        ],
+                        correct: 2,
+                        feedback: "<b>Correta: C.</b> Elas minimizam a expressão de emoções para evitar a frustração de serem rejeitadas. <br><b>B:</b> Leva ao apego ambivalente. <br><b>E:</b> Caracteriza o protesto no apego ambivalente."
+                    },
+                    {
+                        id: 12,
+                        q: "A 'Base Segura' refere-se à capacidade do apego de:",
+                        options: [
+                            "Isolar a criança do meio ambiente.",
+                            "Diminuir a ansiedade, permitindo que o bebê explore o meio ambiente com confiança.",
+                            "Garantir que a criança nunca sinta medo.",
+                            "Substituir a necessidade de estímulos cognitivos.",
+                            "Criar uma dependência vitalícia."
+                        ],
+                        correct: 1,
+                        feedback: "<b>Correta: B.</b> O objetivo do apego seguro é justamente permitir a exploração, sabendo que há um refúgio para onde voltar."
+                    }
+                ]
+            },
+            {
+                section: "Tópico 3: Psicopatologia e Apego Adulto",
+                questions: [
+                    {
+                        id: 13,
+                        q: "René Spitz descreveu a 'Depressão Anaclítica' (ou Hospitalismo) caracterizada por:",
+                        options: [
+                            "Aumento do QI pela estimulação institucional.",
+                            "Estado de euforia após a separação.",
+                            "Retraimento, indiferença, vulnerabilidade a doenças e possível recuperação com o retorno da mãe.",
+                            "Apego seguro imediato com estranhos.",
+                            "Ausência de sintomas físicos."
+                        ],
+                        correct: 2,
+                        feedback: "<b>Correta: C.</b> É o quadro clássico de definhamento psíquico e físico por privação de afeto. <br><b>A:</b> Bowlby demonstra grave rebaixamento de QI nestes casos."
+                    },
+                    {
+                        id: 14,
+                        q: "A terceira fase da separação prolongada (mais de 3 meses), onde a criança reage com indiferença ao retorno da mãe, é:",
+                        options: ["Protesto.", "Desespero.", "Desapego (ou Desinvestimento).", "Fase de Autonomia.", "Reação de Alarme."],
+                        correct: 2,
+                        feedback: "<b>Correta: C.</b> O desapego é uma defesa psicológica: a criança não quer se machucar novamente caso a mãe parta de novo."
+                    },
+                    {
+                        id: 15,
+                        q: "No modelo de Bartholomew e Horowitz para o apego adulto, o padrão 'Preocupado' é:",
+                        options: [
+                            "Modelo positivo de si e positivo dos outros.",
+                            "Modelo positivo de si e negativo dos outros.",
+                            "Modelo negativo de si e positivo dos outros, buscando validação constante.",
+                            "Modelo negativo de si e negativo dos outros.",
+                            "Ausência de modelos internos."
+                        ],
+                        correct: 2,
+                        feedback: "<b>Correta: C.</b> O adulto 'Preocupado' é ansioso, teme o abandono e idealiza o outro. <br><b>A:</b> Seguro. <br><b>B:</b> Desinvestido (Dismissing). <br><b>D:</b> Temeroso."
+                    },
+                    {
+                        id: 16,
+                        q: "Um adulto que se diz autossuficiente, evita intimidade e se retrai em conflitos apresenta padrão de:",
+                        options: ["Apego Seguro.", "Apego Adulto Desinvestido (Dismissing).", "Apego Temeroso.", "Apego Ambivalente.", "Transtorno de Interação Social Desinibida."],
+                        correct: 1,
+                        feedback: "<b>Correta: B.</b> Indivíduos desinvestidos negam defensivamente o valor dos relacionamentos íntimos."
+                    },
+                    {
+                        id: 17,
+                        q: "O Transtorno de Apego Reativo tem como etiologia principal:",
+                        options: [
+                            "Excesso de cuidados maternos.",
+                            "Privação materna e falta de cuidados consistentes.",
+                            "Fatores puramente genéticos.",
+                            "Alta sensibilidade materna.",
+                            "Exposição a telas."
+                        ],
+                        correct: 1,
+                        feedback: "<b>Correta: B.</b> É uma patologia biopsicossocial decorrente de negligência grave ou privação materna precoce."
+                    },
+                    {
+                        id: 18,
+                        q: "A escala brasileira EBRAPEG-A mostrou que estilos de apego adulto correlacionam-se com:",
+                        options: [
+                            "Altura e peso.",
+                            "Fatores da personalidade (Big Five), autoestima e sintomas depressivos.",
+                            "Nível de escolaridade apenas.",
+                            "Tipagem sanguínea.",
+                            "Sucesso financeiro imediato."
+                        ],
+                        correct: 1,
+                        feedback: "<b>Correta: B.</b> O apego influencia a regulação emocional e a percepção de si, refletindo na saúde mental e traços de personalidade."
+                    }
+                ]
+            }
+        ];
+
+        const container = document.getElementById('quiz-container');
+        let answeredCount = 0;
+        const totalQuestions = 18;
+
+        function updateProgress() {
+            const percent = (answeredCount / totalQuestions) * 100;
+            document.getElementById('progress-bar').style.width = percent + '%';
+            document.getElementById('progress-text').innerText = `${answeredCount} / ${totalQuestions} questões`;
+            if (answeredCount === totalQuestions) {
+                setTimeout(showFinalScore, 1000);
+            }
+        }
+
+        function showFinalScore() {
+            const corrects = document.querySelectorAll('.correct-answer-marked').length;
+            document.getElementById('final-score').innerText = `${corrects} / ${totalQuestions}`;
+            document.getElementById('score-modal').classList.remove('hidden');
+        }
+
+        function checkAnswer(questionId, selectedIdx, correctIdx, btnElement) {
+            const questionCard = document.getElementById(`q-card-${questionId}`);
+            if (questionCard.dataset.answered === "true") return;
+
+            const options = questionCard.querySelectorAll('.option-label');
+            const feedback = document.getElementById(`feedback-${questionId}`);
+
+            questionCard.dataset.answered = "true";
+            answeredCount++;
+            updateProgress();
+
+            options.forEach((opt, idx) => {
+                opt.classList.remove('hover:bg-gray-100');
+                opt.style.cursor = 'default';
+                if (idx === correctIdx) {
+                    opt.classList.add('correct');
+                    if (idx === selectedIdx) opt.classList.add('correct-answer-marked');
+                } else if (idx === selectedIdx) {
+                    opt.classList.add('incorrect');
+                }
+            });
+
+            feedback.classList.remove('hidden');
+            feedback.classList.add('fade-in');
+        }
+
+        quizData.forEach(section => {
+            const sectionHeader = document.createElement('div');
+            sectionHeader.className = "mb-10";
+            sectionHeader.innerHTML = `<h2 class="text-2xl font-bold text-blue-800 border-l-4 border-blue-600 pl-4 mb-6">${section.section}</h2>`;
+            
+            section.questions.forEach((qObj) => {
+                const card = document.createElement('div');
+                card.id = `q-card-${qObj.id}`;
+                card.className = "bg-white rounded-2xl p-6 shadow-sm border border-gray-200 mb-6 transition-all";
+                
+                let optionsHtml = qObj.options.map((opt, idx) => `
+                    <div class="option-label border-2 border-gray-100 rounded-xl p-4 mb-3 cursor-pointer transition-all flex items-start gap-3" 
+                         onclick="checkAnswer(${qObj.id}, ${idx}, ${qObj.correct}, this)">
+                        <span class="bg-gray-100 text-gray-700 font-bold px-2 py-0.5 rounded text-sm uppercase">${String.fromCharCode(65 + idx)}</span>
+                        <span class="flex-1">${opt}</span>
+                    </div>
+                `).join('');
+
+                card.innerHTML = `
+                    <p class="text-lg font-semibold mb-6 text-gray-800">${qObj.id}. ${qObj.q}</p>
+                    <div class="space-y-2">
+                        ${optionsHtml}
+                    </div>
+                    <div id="feedback-${qObj.id}" class="hidden mt-6 p-5 bg-blue-50 border-l-4 border-blue-500 rounded-r-xl text-gray-700">
+                        <p class="font-bold text-blue-800 mb-2 underline">Comentários:</p>
+                        <p class="text-sm leading-relaxed">${qObj.feedback}</p>
+                    </div>
+                `;
+                sectionHeader.appendChild(card);
+            });
+            container.appendChild(sectionHeader);
+        });
+
+    </script>
+</body>
+</html>
